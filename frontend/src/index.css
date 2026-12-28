@@ -1,0 +1,176 @@
+@import 'tailwindcss';
+
+/*
+ * Visual system
+ *   Surfaces   page > panel (white) > subtle (footers, form strips); solid navy only for the header,
+ *              the drawer, dialogs and the dashboard tiles
+ *   Blue       navy for structure and headings, brand for links and actions, steel for reference
+ *   Rule       one muted brass line under the header; also the notification count
+ *   Status     ok, warn and bad are used for case status and waiting work only
+ *   Shape      3px corners, 1px lines, shadows only to lift a panel off the page or a menu off a panel
+ */
+@theme {
+  --font-sans: Arial, Helvetica, sans-serif;
+
+  --color-navy-950: #102c49;
+  --color-navy-900: #173b60;
+  --color-navy-800: #21496f;
+  --color-navy-600: #3c6085;
+  --color-navy-200: #c5d4e3;
+
+  --color-brand-50: #f1f6fa;
+  --color-brand-75: #e8f0f7;
+  --color-brand-100: #d6e3ef;
+  --color-brand-200: #b3c8db;
+  --color-brand-500: #3f719b;
+  --color-brand-600: #28577d;
+  --color-brand-700: #1f4769;
+
+  --color-steel-50: #f4f6f8;
+  --color-steel-100: #e6ebf0;
+  --color-steel-200: #c4ced8;
+  --color-steel-600: #41647f;
+  --color-steel-700: #34536c;
+
+  --color-rule: #b9954a;
+  --color-rule-200: #f0d797;
+
+  --color-page: #f2f4f7;
+  --color-subtle: #f7f9fb;
+  --color-line: #d7dee7;
+  --color-line-strong: #b2bfcc;
+  --color-ink: #253547;
+  --color-ink-2: #495a6b;
+  --color-ink-3: #5e6e7f;
+
+  --color-ok: #22663f;
+  --color-ok-bg: #edf5f0;
+  --color-ok-line: #b9d3c3;
+  --color-warn: #7a5200;
+  --color-warn-bg: #fcf5e3;
+  --color-warn-line: #e0cc98;
+  --color-bad: #a32a22;
+  --color-bad-bg: #fbefed;
+  --color-bad-line: #e3bdb8;
+
+  --radius-xs: 3px;
+
+  --shadow-panel: 0 1px 2px rgb(16 44 73 / 0.06), 0 2px 6px rgb(16 44 73 / 0.05);
+  --shadow-tile: 0 1px 2px rgb(16 44 73 / 0.24), 0 4px 10px rgb(16 44 73 / 0.14);
+  --shadow-raised: 0 2px 4px rgb(16 44 73 / 0.24), 0 8px 20px rgb(16 44 73 / 0.24);
+  --shadow-pop: 0 8px 24px rgb(16 44 73 / 0.24);
+
+  --animate-pop: pop 130ms ease-out;
+  --animate-fade: fade 160ms ease-out;
+  --animate-toast: toast 180ms ease-out;
+  --animate-late: fade 160ms ease-out 180ms backwards;
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(-4px); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+  }
+  @keyframes toast {
+    from { opacity: 0; transform: translateX(16px); }
+  }
+}
+
+:root {
+  --header-h: 67px;
+}
+
+@layer base {
+  html {
+    font-size: 14px;
+  }
+  body {
+    @apply bg-page text-ink font-sans leading-normal;
+  }
+  h1, h2, h3 {
+    @apply text-navy-900 font-bold;
+  }
+  button {
+    @apply cursor-pointer disabled:cursor-not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-brand-100);
+  }
+}
+
+@layer components {
+  /* Form controls. An invalid field sets aria-invalid on its control (see Field). */
+  .input {
+    @apply block w-full h-[38px] rounded-xs border border-line-strong bg-white px-3 text-[14px] text-ink placeholder:text-ink-3/80
+      transition-[border-color,box-shadow] duration-100 hover:border-brand-500
+      focus:outline-none focus:border-brand-600 focus:shadow-[0_0_0_3px_rgb(40_87_125/0.18)]
+      disabled:bg-steel-50 disabled:text-ink-3 disabled:border-line disabled:cursor-not-allowed;
+  }
+  .input[aria-invalid='true'] {
+    @apply border-bad focus:shadow-[0_0_0_3px_rgb(163_42_34/0.14)];
+  }
+  textarea.input {
+    @apply h-auto min-h-[62px] py-2 leading-normal;
+  }
+  select.input {
+    @apply appearance-none pr-9 bg-no-repeat text-ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2346515b' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 10px center;
+  }
+
+  /* Buttons. Use the Button component; the classes exist for the few places that cannot. */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-[38px] px-4 rounded-xs border text-[14px] font-bold whitespace-nowrap select-none
+      transition-[background-color,border-color,color,box-shadow] duration-100 disabled:opacity-55;
+  }
+  .btn-primary {
+    @apply bg-brand-600 border-brand-700 text-white shadow-panel hover:bg-brand-700 active:bg-navy-900 active:shadow-none disabled:hover:bg-brand-600;
+  }
+  .btn-secondary {
+    @apply bg-white border-line-strong text-brand-700 hover:bg-brand-50 hover:border-brand-500 active:bg-brand-100
+      disabled:hover:bg-white disabled:hover:border-line-strong;
+  }
+  .btn-sm {
+    @apply h-[30px] px-3 gap-1.5 text-[13px];
+  }
+
+  .link {
+    @apply text-brand-600 underline underline-offset-[3px] decoration-brand-200 transition-colors duration-100 hover:text-navy-900 hover:decoration-current;
+  }
+}
+
+/* Navigation drawer: slides in from the left and is not focusable while closed. */
+.drawer {
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 200ms cubic-bezier(0.3, 0, 0.2, 1), visibility 0s linear 200ms;
+}
+.drawer[data-open='true'] {
+  transform: none;
+  visibility: visible;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.drawer-shade {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+}
+.drawer-shade[data-open='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
